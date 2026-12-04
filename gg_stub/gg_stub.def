@@ -1,0 +1,12 @@
+LIBRARY gg
+EXPORTS
+    VG_Verify=_VG_Verify
+    VG_VerifySecondary=_VG_VerifySecondary
+    VG_BuildRequestCode=_VG_BuildRequestCode
+    VG_TigerEncode=_VG_TigerEncode
+    VG_TigerDecode=_VG_TigerDecode
+    VG_TigerFindLHSuffix=_VG_TigerFindLHSuffix
+    VG_EffectiveAtk=_VG_EffectiveAtk
+    VG_EffectiveWalk=_VG_EffectiveWalk
+    VG_AbilityField=_VG_AbilityField
+    VG_DetectInterval=_VG_DetectInterval
