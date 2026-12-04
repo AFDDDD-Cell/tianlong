@@ -1,0 +1,63 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>GGService</AssemblyName>
+    <RootNamespace>GameGate</RootNamespace>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net40</TargetFramework>
+    <PlatformTarget>x86</PlatformTarget>
+    <Prefer32Bit>true</Prefer32Bit>
+    <!--
+      语言版本保持 latest。实测：原始 GGService.exe 里带着 Microsoft.CodeAnalysis.EmbeddedAttribute
+      和 System.Runtime.CompilerServices.RefSafetyRulesAttribute 这两个编译器生成类型，
+      说明原厂就是用 C# 11+ 的 Roslyn 编的。用 latest 编译，类型清单与原始二进制 64/64 完全对齐
+      （降到 10.0 反而会少掉那 2 个，反而不忠实）。
+    -->
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <Deterministic>False</Deterministic>
+    <!-- 反编译产物里的死变量/未用字段属正常，别让它们淹没真正的警告 -->
+    <NoWarn>$(NoWarn);0162;0168;0219;0414;0649</NoWarn>
+    <!-- 原始程序不带 .config，这里也不生成（少一个部署文件） -->
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <!--
+    解锁版：dotnet build -p:Unlocked=true   （或 build.ps1 -Unlocked）
+    把 gg.dll 的 4 个关键导出换成托管实现，编出来的 exe 不需要授权、不需要 gg.dll。
+    默认关闭，默认产物跟原始二进制行为完全一致。
+  -->
+  <PropertyGroup Condition="'$(Unlocked)' == 'true'">
+    <DefineConstants>$(DefineConstants);UNLOCKED</DefineConstants>
+    <BaseOutputPath>bin\unlocked\</BaseOutputPath>
+  </PropertyGroup>
+
+  <!-- 4.0 时代的老工程：WinForms / GDI+ 需显式引用 -->
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+
+  <!-- net40 目标包不一定装了；用 NuGet 的引用程序集保证 VS/dotnet build 都能直接编译 -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- 内嵌资源名必须与代码里 GetManifestResourceStream("bg.png") 等一致 -->
+  <ItemGroup>
+    <None Remove="bg.png" />
+    <None Remove="icon.png" />
+    <None Remove="logo.png" />
+    <EmbeddedResource Include="bg.png" LogicalName="bg.png" />
+    <EmbeddedResource Include="icon.png" LogicalName="icon.png" />
+    <EmbeddedResource Include="logo.png" LogicalName="logo.png" />
+  </ItemGroup>
+
+</Project>
